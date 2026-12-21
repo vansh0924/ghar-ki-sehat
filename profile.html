@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>प्रोफाइल सुधारें</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      margin: 10px auto;
+      background: #f0d9c8;
+    }
+    .box {
+      background: white;
+      border: 1px solid #f0d9c8;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 6px 0;
+    }
+    .ok { color: #2e7d32; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container left">
+    <a href="#" id="backLink" class="back">← वापस</a>
+    <h2>प्रोफाइल सुधारें</h2>
+
+    <img id="avatar" class="avatar" alt="फोटो" style="display:none;">
+
+    <label for="photoInput">अपनी फोटो (वैकल्पिक)</label>
+    <input type="file" id="photoInput" accept="image/*">
+    <button type="button" id="removePhoto" class="secondary-btn" style="margin-top:8px; display:none;">फोटो हटाएँ</button>
+
+    <form id="profileForm" novalidate>
+      <label for="name">आपका नाम *</label>
+      <input type="text" id="name">
+
+      <div data-role="seller">
+        <label for="shopName">रसोई / दुकान का नाम *</label>
+        <input type="text" id="shopName">
+      </div>
+
+      <label for="dob">जन्म तारीख *</label>
+      <input type="date" id="dob">
+
+      <label for="mobile">मोबाइल नंबर *</label>
+      <input type="tel" id="mobile" maxlength="10" inputmode="numeric">
+
+      <label for="email">ईमेल (बदली नहीं जा सकती)</label>
+      <input type="email" id="email" disabled>
+
+      <label for="address">पता *</label>
+      <textarea id="address" rows="3"></textarea>
+
+      <label>लोकेशन *</label>
+      <div class="box">
+        <p id="locStatus" class="hint"></p>
+        <button type="button" id="locBtn" class="secondary-btn">📍 अभी की जगह लें</button>
+
+        <details class="hint" style="margin-top:10px;">
+          <summary>लोकेशन नहीं मिल रही? (सिर्फ टेस्टिंग के लिए)</summary>
+          <label for="manualLat">अक्षांश (latitude)</label>
+          <input type="text" id="manualLat" placeholder="जैसे: 28.4595">
+          <label for="manualLng">देशांतर (longitude)</label>
+          <input type="text" id="manualLng" placeholder="जैसे: 77.0266">
+          <button type="button" id="manualBtn" class="secondary-btn" style="margin-top:8px;">ये लोकेशन लगाएँ</button>
+          <p class="hint">Google Maps पर जगह पर राइट क्लिक करने पर ऊपर दो नंबर दिखते हैं।</p>
+        </details>
+      </div>
+
+      <div data-role="seller">
+        <label for="gst">GST नंबर (वैकल्पिक)</label>
+        <input type="text" id="gst">
+
+        <label for="fssai">FSSAI नंबर (वैकल्पिक)</label>
+        <input type="text" id="fssai">
+      </div>
+
+      <p id="error" class="error"></p>
+      <p id="okMsg" class="ok"></p>
+      <button type="submit" class="primary-btn">सेव करें</button>
+    </form>
+
+    <p style="text-align:center; margin-top:20px;">
+      <button type="button" id="resetPwBtn" class="secondary-btn">🔑 पासवर्ड बदलने का लिंक ईमेल पर भेजें</button>
+    </p>
+    <p id="pwMsg" class="hint" style="text-align:center;"></p>
+  </div>
+  <script type="module" src="profile.js"></script>
+</body>
+</html>

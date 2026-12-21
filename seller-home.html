@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>घर की सेहत</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dish-card {
+      background: white;
+      border: 1px solid #f0d9c8;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      text-align: left;
+    }
+    .dish-title { font-weight: bold; font-size: 17px; }
+    .dish-meta { color: #555; font-size: 14px; margin: 4px 0; }
+    .dish-on { color: #2e7d32; font-size: 14px; }
+    .dish-off { color: #c62828; font-size: 14px; }
+    .dish-actions { margin-top: 8px; display: flex; gap: 8px; }
+    .dish-photos { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0; }
+    .dish-photo { height: 90px; border-radius: 8px; flex: none; }
+    .dish-form, .settings-form { text-align: left; }
+    select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      background: white;
+    }
+    .days { display: flex; flex-wrap: wrap; gap: 8px; }
+    .days label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+      font-weight: normal;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 6px 10px;
+      background: white;
+    }
+    .days input, .check-row input { width: auto; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .check-row label { margin: 0; }
+    .box {
+      background: white;
+      border: 1px solid #f0d9c8;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+    .ok { color: #2e7d32; font-size: 14px; }
+  </style>
+</head>
+<body data-page="seller-home">
+  <div class="container">
+    <h1>घर की सेहत</h1>
+    <h2 id="welcome">लोड हो रहा है...</h2>
+    <p id="info"></p>
+    <h3 style="color:#e65100;">आए हुए ऑर्डर</h3>
+    <button type="button" id="soundBtn" class="secondary-btn">🔔 आवाज़ चालू करें</button>
+    <p class="hint">नया ऑर्डर आने पर बीप बजे, इसके लिए ये बटन एक बार दबाएँ और पेज खुला रखें।</p>
+    <div id="orderList">लोड हो रहा है...</div>
+    <h3 style="color:#e65100;">दुकान की सेटिंग</h3>
+    <form id="settingsForm" class="settings-form box" novalidate>
+      <label for="delivers">क्या आप 3 किमी तक डिलीवरी करा सकती हैं?</label>
+      <select id="delivers">
+        <option value="yes">हाँ, डिलीवरी करा सकती हूँ</option>
+        <option value="no">नहीं, सिर्फ टेक-अवे (ग्राहक खुद आकर ले जाएँ)</option>
+      </select>
+
+      <label for="upiId">आपकी UPI ID (वैकल्पिक)</label>
+      <input type="text" id="upiId" placeholder="जैसे: naam@upi">
+      <p class="hint">भरने पर ग्राहक UPI से भी पैसे दे पाएँगे। न भरें तो सिर्फ कैश।</p>
+
+      <p id="settingsMsg" class="error"></p>
+      <button type="submit" class="primary-btn">सेटिंग सेव करें</button>
+    </form>
+
+    <h3 style="color:#e65100; margin-top:30px;">नई डिश जोड़ें</h3>
+    <form id="dishForm" class="dish-form" novalidate>
+      <label for="dishName">डिश का नाम *</label>
+      <input type="text" id="dishName" placeholder="जैसे: दाल-चावल टिफ़िन">
+
+      <label for="dishPrice">रेट (₹) *</label>
+      <input type="number" id="dishPrice" inputmode="numeric" placeholder="जैसे: 80">
+
+      <label for="dishType">टाइप</label>
+      <select id="dishType">
+        <option>टिफ़िन</option>
+        <option>थाली</option>
+        <option>नाश्ता</option>
+        <option>मिठाई</option>
+        <option>अन्य</option>
+      </select>
+
+      <label for="dishPrep">तैयार होने में कितने मिनट लगेंगे? *</label>
+      <input type="number" id="dishPrep" inputmode="numeric" placeholder="जैसे: 45">
+
+      <label>ये डिश किन दिनों बनेगी? *</label>
+      <div class="days" id="daysBox"></div>
+
+      <label for="dishPhotos">डिश की फोटो (अधिकतम 5, वैकल्पिक)</label>
+      <input type="file" id="dishPhotos" accept="image/*" multiple>
+      <p id="photoInfo" class="hint"></p>
+
+      <label for="dishDesc">थोड़ा विवरण (वैकल्पिक)</label>
+      <textarea id="dishDesc" rows="2" placeholder="जैसे: 3 रोटी, सब्ज़ी, दाल, चावल"></textarea>
+
+      <div class="check-row">
+        <input type="checkbox" id="dishVeg">
+        <label for="dishVeg">ये डिश शुद्ध शाकाहारी है *</label>
+      </div>
+
+      <p id="dishError" class="error"></p>
+      <button type="submit" class="primary-btn">डिश जोड़ें</button>
+    </form>
+
+    <h3 style="color:#e65100; margin-top:30px;">आपका मेन्यू</h3>
+    <div id="dishList">लोड हो रहा है...</div>
+
+    <br>
+    <button id="logoutBtn" class="secondary-btn">लॉग आउट</button>
+  </div>
+   <script type="module" src="home.js"></script>
+  <script type="module" src="menu.js"></script>
+  <script type="module" src="publish.js"></script>
+  <script type="module" src="sellerorders.js"></script>
+</body>
+</html>

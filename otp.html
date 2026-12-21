@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OTP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="otp">
+  <div class="container">
+    <h2>OTP डालें</h2>
+    <p>OTP इस नंबर पर भेजा गया: <b id="phoneText"></b></p>
+
+    <div class="demo-box">
+      डेमो मोड: आपका OTP है <b id="demoOtp"></b>
+    </div>
+
+    <input type="tel" id="otpInput" maxlength="6" inputmode="numeric" placeholder="6 अंकों का OTP" class="otp-input">
+
+    <p id="error" class="error"></p>
+    <button id="verifyBtn" class="primary-btn">पुष्टि करें</button>
+
+    <div id="success" class="success" style="display:none;">
+      ✅ रजिस्ट्रेशन हो गया!
+      <br><a href="index.html">होम पर जाएँ</a>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

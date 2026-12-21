@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>मदद केंद्र</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    details {
+      background: white;
+      border: 1px solid #f0d9c8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+    }
+    summary { cursor: pointer; font-weight: bold; }
+    .faq-a { margin-top: 8px; font-size: 14px; color: #333; white-space: pre-line; }
+    .box {
+      background: white;
+      border: 1px solid #f0d9c8;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+    select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      background: white;
+    }
+    .ok { color: #2e7d32; font-size: 14px; }
+    .reply-box {
+      background: #e3f4e5;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 14px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="container left">
+    <a href="#" id="backLink" class="back">← वापस</a>
+    <h2>🆘 मदद केंद्र</h2>
+
+    <div id="contactBox" class="box"></div>
+
+    <h3 style="color:#e65100;">अक्सर पूछे जाने वाले सवाल</h3>
+    <input type="text" id="faqSearch" placeholder="अपना सवाल खोजें (जैसे: भुगतान)">
+    <div id="faqBox"></div>
+
+    <h3 style="color:#e65100; margin-top:30px;">अपनी समस्या बताएँ</h3>
+    <form id="helpForm" class="box" novalidate>
+      <label for="hCat">किस बारे में?</label>
+      <select id="hCat">
+        <option>भुगतान</option>
+        <option>ऑर्डर</option>
+        <option>डिलीवरी / टेक-अवे</option>
+        <option>खाता / लॉगिन</option>
+        <option>ऐप में गड़बड़ी</option>
+        <option>कुछ और</option>
+      </select>
+
+      <label for="hOrder">ऑर्डर कोड (वैकल्पिक)</label>
+      <input type="text" id="hOrder" maxlength="10" placeholder="जैसे: A7K2P">
+
+      <label for="hMsg">अपनी समस्या लिखें *</label>
+      <textarea id="hMsg" rows="4" placeholder="क्या हुआ, कब हुआ, साफ़ लिखें"></textarea>
+
+      <p id="hErr" class="error"></p>
+      <p id="hOk" class="ok"></p>
+      <button type="submit" class="primary-btn">भेजें</button>
+    </form>
+
+    <h3 style="color:#e65100; margin-top:30px;">आपकी भेजी हुई समस्याएँ</h3>
+    <div id="myReqs">लोड हो रहा है...</div>
+  </div>
+  <script type="module" src="help.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>लॉगिन</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container left">
+    <a href="index.html" class="back">← वापस</a>
+    <h2>लॉगिन करें</h2>
+
+    <form id="loginForm" novalidate>
+      <label for="email">ईमेल</label>
+      <input type="email" id="email">
+
+      <label for="password">पासवर्ड</label>
+      <input type="password" id="password">
+
+      <p id="error" class="error"></p>
+      <p id="info" class="hint"></p>
+
+      <button type="submit" class="primary-btn">लॉगिन करें</button>
+      <p style="text-align:center;">
+        <button type="button" id="resetBtn" class="secondary-btn">पासवर्ड भूल गए?</button>
+      </p>
+    </form>
+  </div>
+  <script type="module" src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>घर की सेहत</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dish-card {
+      background: white;
+      border: 1px solid #f0d9c8;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      text-align: left;
+    }
+    .dish-shop { color: #e65100; font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+    .dish-title { font-weight: bold; font-size: 17px; }
+    .dish-meta { color: #555; font-size: 14px; margin: 4px 0; }
+    .dish-photos { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0; }
+    .dish-photo { height: 110px; border-radius: 8px; flex: none; }
+    .tag-delivery { color: #2e7d32; font-size: 14px; margin-top: 6px; }
+    .tag-takeaway { color: #b26a00; font-size: 14px; margin-top: 6px; }
+  </style>
+</head>
+<body data-page="customer-home">
+  <div class="container">
+    <h1>घर की सेहत</h1>
+    <h2 id="welcome">लोड हो रहा है...</h2>
+    <p id="info"></p>
+    <h3 style="color:#e65100;">मेरे ऑर्डर</h3>
+    <div id="myOrders">लोड हो रहा है...</div>
+    <h3 style="color:#e65100;">आपके आसपास का खाना</h3>
+    <p id="dayNote" class="hint"></p>
+    <div id="dishList">लोड हो रहा है...</div>
+
+    <br>
+    <button id="logoutBtn" class="secondary-btn">लॉग आउट</button>
+  </div>
+  <script type="module" src="home.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script type="module" src="customer.js"></script>
+  <script type="module" src="myorders.js"></script>
+</body>
+</html>

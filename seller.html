@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>सेलर रजिस्ट्रेशन</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="seller">
+  <div class="container left">
+    <a href="index.html" class="back">← वापस</a>
+    <h2>सेलर रजिस्ट्रेशन</h2>
+
+    <form id="regForm" novalidate>
+      <label for="name">आपका नाम *</label>
+      <input type="text" id="name">
+
+      <label for="shopName">रसोई / दुकान का नाम *</label>
+      <input type="text" id="shopName">
+
+      <label for="dob">जन्म तारीख *</label>
+      <input type="date" id="dob">
+
+      <label for="mobile">मोबाइल नंबर *</label>
+      <input type="tel" id="mobile" maxlength="10" inputmode="numeric">
+
+      <label for="email">ईमेल *</label>
+      <input type="email" id="email">
+
+      <label for="password">पासवर्ड (कम से कम 6 अक्षर) *</label>
+      <input type="password" id="password">
+
+      <label for="password2">पासवर्ड दोबारा लिखें *</label>
+      <input type="password" id="password2">
+
+      <label for="address">रसोई / दुकान का पता *</label>
+      <textarea id="address" rows="3"></textarea>
+
+      <label>लोकेशन (Google Map)</label>
+      <button type="button" id="locBtn" class="secondary-btn">📍 मेरी लोकेशन लें</button>
+      <p id="locStatus" class="hint"></p>
+
+      <label for="gst">GST नंबर (वैकल्पिक)</label>
+      <input type="text" id="gst">
+
+      <label for="fssai">FSSAI नंबर (वैकल्पिक, बाद में ज़रूरी होगा)</label>
+      <input type="text" id="fssai">
+
+      <p id="error" class="error"></p>
+      <button type="submit" class="primary-btn">रजिस्टर करें</button>
+    </form>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
