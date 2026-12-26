@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>घर की सेहत</title>
+  <meta name="google" content="notranslate">
+  <title>खाना जीवन</title>
   <link rel="stylesheet" href="style.css">
   <style>
     .dish-card {
@@ -24,21 +25,39 @@
   </style>
 </head>
 <body data-page="customer-home">
-  <div class="container">
-    <h1>घर की सेहत</h1>
-    <h2 id="welcome">लोड हो रहा है...</h2>
-    <p id="info"></p>
-    <h3 style="color:#e65100;">मेरे ऑर्डर</h3>
-    <div id="myOrders">लोड हो रहा है...</div>
-    <h3 style="color:#e65100;">आपके आसपास का खाना</h3>
-    <p id="dayNote" class="hint"></p>
-    <div id="dishList">लोड हो रहा है...</div>
+  <div class="container app">
+    <div class="topbar">
+      <div class="brand">खाना जीवन</div>
+      <div id="welcome" class="hello">लोड हो रहा है...</div>
+    </div>
 
-    <br>
-    <button id="logoutBtn" class="secondary-btn">लॉग आउट</button>
+    <div class="tab-panel" data-tab="food" data-icon="🍽️" data-title="खाना">
+      <h3 style="color:#e65100;">आपके आसपास का खाना</h3>
+      <p id="dayNote" class="hint"></p>
+      <div id="dishList">लोड हो रहा है...</div>
+    </div>
+
+    <div class="tab-panel" data-tab="orders" data-icon="🧾" data-title="मेरे ऑर्डर" data-back="food" data-back-title="खाना">
+      <h3 style="color:#e65100;">मेरे ऑर्डर</h3>
+      <div id="myOrders">लोड हो रहा है...</div>
+    </div>
+
+    <div class="tab-panel" data-tab="more">
+      <h3 style="color:#e65100;">मेरा खाता</h3>
+      <p id="info"></p>
+      <div class="menu-list">
+        <a href="#orders" data-go="orders">🧾 मेरे ऑर्डर</a>
+        <a href="history.html">📜 पुराने ऑर्डर</a>
+        <a href="profile.html">✏️ प्रोफाइल सुधारें</a>
+        <a href="help.html">🆘 मदद केंद्र</a>
+        <button id="logoutBtn" class="menu-item" type="button">🚪 लॉग आउट</button>
+      </div>
+    </div>
   </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="tabs.js"></script>
   <script type="module" src="home.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script type="module" src="customer.js"></script>
   <script type="module" src="myorders.js"></script>
 </body>

@@ -3,12 +3,104 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>घर की सेहत</title>
+  <meta name="google" content="notranslate">
+    <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#e65100">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>खाना जीवन</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(160deg, #ff9800, #e65100);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: opacity 0.6s;
+    }
+    #splash.hide { opacity: 0; pointer-events: none; }
+
+    .sp-box { width: 180px; height: 180px; animation: spIn 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+    @keyframes spIn {
+      from { transform: translateY(30px) scale(0.6); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+
+    .sp-layer {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spStack 0.55s ease-out both;
+    }
+    .sp-l3 { animation-delay: 0.3s; }
+    .sp-l2 { animation-delay: 0.55s; }
+    .sp-l1 { animation-delay: 0.8s; }
+    @keyframes spStack {
+      from { transform: translateY(-34px) scale(0.9); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+
+    .sp-handle, .sp-clip { animation: spFade 0.6s 1.05s both; }
+
+    .sp-steam path {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 40 60;
+      opacity: 0;
+      animation: spSteam 2.2s ease-in-out infinite;
+    }
+    @keyframes spSteam {
+      0% { stroke-dashoffset: 40; opacity: 0; }
+      25% { opacity: 0.9; }
+      100% { stroke-dashoffset: -60; opacity: 0; }
+    }
+
+    .sp-title { font-size: 32px; font-weight: bold; margin-top: 14px; animation: spFade 0.8s 1.2s both; }
+    .sp-sub { font-size: 15px; opacity: 0.92; margin-top: 4px; animation: spFade 0.8s 1.6s both; }
+    @keyframes spFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #splash * { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+    }
+  </style>
 </head>
 <body>
+  <div id="splash">
+    <svg class="sp-box" viewBox="0 0 200 200" aria-hidden="true">
+      <g class="sp-steam">
+        <path pathLength="100" d="M80 46 q-9 -9 0 -18 q9 -9 0 -18" style="animation-delay:1.1s"/>
+        <path pathLength="100" d="M100 40 q-9 -9 0 -18 q9 -9 0 -18" style="animation-delay:1.4s"/>
+        <path pathLength="100" d="M120 46 q-9 -9 0 -18 q9 -9 0 -18" style="animation-delay:1.7s"/>
+      </g>
+      <path class="sp-handle" d="M62 76 Q100 26 138 76" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+      <g class="sp-layer sp-l3">
+        <rect x="48" y="140" width="104" height="30" rx="9" fill="#fff"/>
+        <rect x="48" y="152" width="104" height="5" fill="#ffcc80"/>
+      </g>
+      <g class="sp-layer sp-l2">
+        <rect x="48" y="108" width="104" height="30" rx="9" fill="#fff"/>
+        <rect x="48" y="120" width="104" height="5" fill="#ffcc80"/>
+      </g>
+      <g class="sp-layer sp-l1">
+        <rect x="48" y="76" width="104" height="30" rx="9" fill="#fff"/>
+        <rect x="48" y="88" width="104" height="5" fill="#ffcc80"/>
+      </g>
+      <rect class="sp-clip" x="150" y="80" width="7" height="86" rx="3.5" fill="#ffe0b2"/>
+    </svg>
+  <div class="sp-title">खाना जीवन</div>
+    <div class="sp-sub">घर की सेहत</div>
+  </div>
+
   <div class="container">
-    <h1>घर की सेहत</h1>
+    <h1>खाना जीवन</h1>
     <p>आप कौन हैं?</p>
 
     <a href="seller.html" class="role-btn">
@@ -23,5 +115,55 @@
 
     <p class="hint">पहले से अकाउंट है? <a href="login.html">लॉगिन करें</a></p>
   </div>
+
+    <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+  </script>
+  <script type="module">
+    import { auth, db } from "./firebase.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const splash = document.getElementById("splash");
+    const seen = sessionStorage.getItem("splashSeen");
+    const MIN_MS = seen ? 0 : 2800; // एनीमेशन कम से कम इतनी देर चले
+    const started = Date.now();
+    sessionStorage.setItem("splashSeen", "1");
+    if (seen) splash.style.display = "none";
+
+    function hideSplash() {
+      splash.classList.add("hide");
+      setTimeout(function () { splash.remove(); }, 700);
+    }
+    function afterMin(fn) {
+      setTimeout(fn, Math.max(0, MIN_MS - (Date.now() - started)));
+    }
+
+    // पहले से लॉगिन हो तो सीधे होम पर भेजो, वरना सामान्य पहला पेज दिखाओ
+    onAuthStateChanged(auth, async function (user) {
+      if (!user) {
+        afterMin(hideSplash);
+        return;
+      }
+      try {
+        const s = await getDoc(doc(db, "users", user.uid));
+        const role = s.exists() ? s.data().role : "";
+        afterMin(function () {
+          window.location.href = role === "seller" ? "seller-home.html" : "customer-home.html";
+        });
+      } catch (e) {
+        afterMin(hideSplash);
+      }
+    });
+
+    // इंटरनेट अटके तो भी 7 सेकंड में एनीमेशन हट जाए
+    setTimeout(function () {
+      if (document.getElementById("splash")) hideSplash();
+    }, 7000);
+  </script>
 </body>
 </html>

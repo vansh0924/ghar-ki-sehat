@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>पुराने ऑर्डर</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container left">
+    <a href="#" id="backLink" class="back">← वापस</a>
+    <h2>📜 पुराने ऑर्डर</h2>
+
+    <label for="histFilter">कौन-से दिखाएँ?</label>
+    <select id="histFilter">
+      <option value="all">सब</option>
+      <option value="delivered">✔️ पूरे हुए</option>
+      <option value="rejected">❌ मना किए गए</option>
+      <option value="cancelled">🚫 रद्द किए गए</option>
+            <option value="expired">⌛ समय बीत गए</option>
+    </select>
+
+    <div id="histList">लोड हो रहा है...</div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script type="module" src="history.js"></script>
+</body>
+</html>

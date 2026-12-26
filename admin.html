@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" content="notranslate">
+  <title>एडमिन: समस्याएँ</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      background: white;
+    }
+    .reply-box {
+      background: #e3f4e5;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 14px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="container left">
+    <h2>🛠️ एडमिन: मदद की समस्याएँ</h2>
+    <p id="adminMsg" class="error"></p>
+
+    <label for="adminFilter">कौन-सी दिखाएँ?</label>
+    <select id="adminFilter">
+      <option value="live">खुली और जवाब दी हुई (चालू)</option>
+      <option value="open">सिर्फ नई (जवाब बाकी)</option>
+      <option value="closed">हल हुई</option>
+      <option value="all">सब</option>
+    </select>
+
+    <div id="adminList">लोड हो रहा है...</div>
+  </div>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

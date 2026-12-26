@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>घर की सेहत</title>
+  <meta name="google" content="notranslate">
+  <title>खाना जीवन</title>
   <link rel="stylesheet" href="style.css">
   <style>
     .dish-card {
@@ -44,12 +45,7 @@
       background: white;
     }
     .days input, .check-row input { width: auto; }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 14px;
-    }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
     .check-row label { margin: 0; }
     .box {
       background: white;
@@ -59,79 +55,107 @@
       margin: 10px 0;
     }
     .ok { color: #2e7d32; font-size: 14px; }
+    details.addbox summary {
+      font-weight: bold;
+      cursor: pointer;
+      color: #e65100;
+      font-size: 16px;
+    }
   </style>
 </head>
 <body data-page="seller-home">
-  <div class="container">
-    <h1>घर की सेहत</h1>
-    <h2 id="welcome">लोड हो रहा है...</h2>
-    <p id="info"></p>
-    <h3 style="color:#e65100;">आए हुए ऑर्डर</h3>
-    <button type="button" id="soundBtn" class="secondary-btn">🔔 आवाज़ चालू करें</button>
-    <p class="hint">नया ऑर्डर आने पर बीप बजे, इसके लिए ये बटन एक बार दबाएँ और पेज खुला रखें।</p>
-    <div id="orderList">लोड हो रहा है...</div>
-    <h3 style="color:#e65100;">दुकान की सेटिंग</h3>
-    <form id="settingsForm" class="settings-form box" novalidate>
-      <label for="delivers">क्या आप 3 किमी तक डिलीवरी करा सकती हैं?</label>
-      <select id="delivers">
-        <option value="yes">हाँ, डिलीवरी करा सकती हूँ</option>
-        <option value="no">नहीं, सिर्फ टेक-अवे (ग्राहक खुद आकर ले जाएँ)</option>
-      </select>
+  <div class="container app">
+    <div class="topbar">
+      <div class="brand">खाना जीवन</div>
+      <div id="welcome" class="hello">लोड हो रहा है...</div>
+    </div>
 
-      <label for="upiId">आपकी UPI ID (वैकल्पिक)</label>
-      <input type="text" id="upiId" placeholder="जैसे: naam@upi">
-      <p class="hint">भरने पर ग्राहक UPI से भी पैसे दे पाएँगे। न भरें तो सिर्फ कैश।</p>
+    <div class="tab-panel" data-tab="orders" data-icon="🧾" data-title="ऑर्डर">
+      <h3 style="color:#e65100;">आए हुए ऑर्डर</h3>
+      <button type="button" id="soundBtn" class="secondary-btn">🔔 आवाज़ चालू करें</button>
+      <p class="hint">नया ऑर्डर आने पर बीप बजे, इसके लिए ये बटन एक बार दबाएँ और पेज खुला रखें।</p>
+      <div id="orderList">लोड हो रहा है...</div>
+    </div>
 
-      <p id="settingsMsg" class="error"></p>
-      <button type="submit" class="primary-btn">सेटिंग सेव करें</button>
-    </form>
+    <div class="tab-panel" data-tab="menu" data-icon="🍲" data-title="मेन्यू">
+      <details class="addbox box">
+        <summary>➕ नई डिश जोड़ें</summary>
+        <form id="dishForm" class="dish-form" novalidate>
+          <label for="dishName">डिश का नाम *</label>
+          <input type="text" id="dishName" placeholder="जैसे: दाल-चावल टिफ़िन">
 
-    <h3 style="color:#e65100; margin-top:30px;">नई डिश जोड़ें</h3>
-    <form id="dishForm" class="dish-form" novalidate>
-      <label for="dishName">डिश का नाम *</label>
-      <input type="text" id="dishName" placeholder="जैसे: दाल-चावल टिफ़िन">
+          <label for="dishPrice">रेट (₹) *</label>
+          <input type="number" id="dishPrice" inputmode="numeric" placeholder="जैसे: 80">
 
-      <label for="dishPrice">रेट (₹) *</label>
-      <input type="number" id="dishPrice" inputmode="numeric" placeholder="जैसे: 80">
+          <label for="dishType">टाइप</label>
+          <select id="dishType">
+            <option>टिफ़िन</option>
+            <option>थाली</option>
+            <option>नाश्ता</option>
+            <option>मिठाई</option>
+            <option>अन्य</option>
+          </select>
 
-      <label for="dishType">टाइप</label>
-      <select id="dishType">
-        <option>टिफ़िन</option>
-        <option>थाली</option>
-        <option>नाश्ता</option>
-        <option>मिठाई</option>
-        <option>अन्य</option>
-      </select>
+          <label for="dishPrep">तैयार होने में कितने मिनट लगेंगे? *</label>
+          <input type="number" id="dishPrep" inputmode="numeric" placeholder="जैसे: 45">
 
-      <label for="dishPrep">तैयार होने में कितने मिनट लगेंगे? *</label>
-      <input type="number" id="dishPrep" inputmode="numeric" placeholder="जैसे: 45">
+          <label>ये डिश किन दिनों बनेगी? *</label>
+          <div class="days" id="daysBox"></div>
 
-      <label>ये डिश किन दिनों बनेगी? *</label>
-      <div class="days" id="daysBox"></div>
+          <label for="dishPhotos">डिश की फोटो (अधिकतम 5, वैकल्पिक)</label>
+          <input type="file" id="dishPhotos" accept="image/*" multiple>
+          <p id="photoInfo" class="hint"></p>
 
-      <label for="dishPhotos">डिश की फोटो (अधिकतम 5, वैकल्पिक)</label>
-      <input type="file" id="dishPhotos" accept="image/*" multiple>
-      <p id="photoInfo" class="hint"></p>
+          <label for="dishDesc">थोड़ा विवरण (वैकल्पिक)</label>
+          <textarea id="dishDesc" rows="2" placeholder="जैसे: 3 रोटी, सब्ज़ी, दाल, चावल"></textarea>
 
-      <label for="dishDesc">थोड़ा विवरण (वैकल्पिक)</label>
-      <textarea id="dishDesc" rows="2" placeholder="जैसे: 3 रोटी, सब्ज़ी, दाल, चावल"></textarea>
+          <div class="check-row">
+            <input type="checkbox" id="dishVeg">
+            <label for="dishVeg">ये डिश शुद्ध शाकाहारी है *</label>
+          </div>
 
-      <div class="check-row">
-        <input type="checkbox" id="dishVeg">
-        <label for="dishVeg">ये डिश शुद्ध शाकाहारी है *</label>
+          <p id="dishError" class="error"></p>
+          <button type="submit" class="primary-btn">डिश जोड़ें</button>
+        </form>
+      </details>
+
+      <h3 style="color:#e65100;">आपका मेन्यू</h3>
+      <div id="dishList">लोड हो रहा है...</div>
+    </div>
+
+    <div class="tab-panel" data-tab="more" data-icon="☰" data-title="और">
+      <h3 style="color:#e65100;">मेरा खाता</h3>
+      <p id="info"></p>
+      <div class="menu-list">
+        <a href="profile.html">✏️ प्रोफाइल सुधारें</a>
+        <a href="history.html">📜 पुराने ऑर्डर</a>
+        <a href="help.html">🆘 मदद केंद्र</a>
       </div>
 
-      <p id="dishError" class="error"></p>
-      <button type="submit" class="primary-btn">डिश जोड़ें</button>
-    </form>
+      <h3 style="color:#e65100; margin-top:24px;">दुकान की सेटिंग</h3>
+      <form id="settingsForm" class="settings-form box" novalidate>
+        <label for="delivers">क्या आप 3 किमी तक डिलीवरी करा सकती हैं?</label>
+        <select id="delivers">
+          <option value="yes">हाँ, डिलीवरी करा सकती हूँ</option>
+          <option value="no">नहीं, सिर्फ टेक-अवे (ग्राहक खुद आकर ले जाएँ)</option>
+        </select>
 
-    <h3 style="color:#e65100; margin-top:30px;">आपका मेन्यू</h3>
-    <div id="dishList">लोड हो रहा है...</div>
+        <label for="upiId">आपकी UPI ID (वैकल्पिक)</label>
+        <input type="text" id="upiId" placeholder="जैसे: naam@upi">
+        <p class="hint">भरने पर ग्राहक UPI से भी पैसे दे पाएँगे। न भरें तो सिर्फ कैश।</p>
 
-    <br>
-    <button id="logoutBtn" class="secondary-btn">लॉग आउट</button>
+        <p id="settingsMsg" class="error"></p>
+        <button type="submit" class="primary-btn">सेटिंग सेव करें</button>
+      </form>
+
+      <div class="menu-list" style="margin-top:20px;">
+        <button id="logoutBtn" class="menu-item" type="button">🚪 लॉग आउट</button>
+      </div>
+    </div>
   </div>
-   <script type="module" src="home.js"></script>
+
+  <script src="tabs.js"></script>
+  <script type="module" src="home.js"></script>
   <script type="module" src="menu.js"></script>
   <script type="module" src="publish.js"></script>
   <script type="module" src="sellerorders.js"></script>

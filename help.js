@@ -1,7 +1,7 @@
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
-  collection, addDoc, query, where, onSnapshot, doc, getDoc, serverTimestamp
+  collection, addDoc, query, where, onSnapshot, doc, getDoc, updateDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 // ===== यहाँ अपनी जानकारी भरो (खाली छोड़ोगे तो वो बटन नहीं दिखेगा) =====
@@ -13,6 +13,31 @@ const CONTACT = {
 };
 // =====================================================================
 
+// ===== EmailJS: नई समस्या आने पर आपको ईमेल (खाली छोड़ोगे तो ईमेल नहीं जाएगी) =====
+const MAIL = {
+  serviceId: "service_9t86qzb",
+  templateId: "template_k8zm7uh",  // EmailJS के टेम्पलेट का Template ID
+  publicKey: "agEEhSyIK-NgCkaWP"    // EmailJS में Account → General वाली Public Key
+};
+// ====================================================================================
+
+const OLD_DAYS = 7; // इतने दिन बाद समस्या "पुरानी" मानी जाएगी
+
+function sendMailToOwner(p) {
+  if (!MAIL.serviceId || !MAIL.templateId || !MAIL.publicKey || !window.emailjs) return;
+  window.emailjs.send(MAIL.serviceId, MAIL.templateId, {
+    category: p.category,
+    name: p.name,
+    role: p.role === "seller" ? "सेलर" : "कस्टमर",
+    mobile: p.mobile,
+    email: p.email,
+    order_code: p.orderCode || "-",
+    message: p.message
+  }, { publicKey: MAIL.publicKey }).catch(function (e) {
+    console.log("ईमेल नहीं गई:", e);
+  });
+}
+
 // सवाल-जवाब (अपने हिसाब से बदल सकते हो)
 const FAQ = [
   {
@@ -20,7 +45,7 @@ const FAQ = [
     q: "UPI से पैसे भेजे, पर ऑर्डर में भुगतान की पुष्टि नहीं दिखी। क्या करूँ?",
     a: "भुगतान की पुष्टि सेलर अपने UPI ऐप में पैसा देखकर करती हैं, इसलिए थोड़ा समय लग सकता है।\n" +
        "1. अपने UPI ऐप में लेन-देन का स्क्रीनशॉट रखें (उसमें लेन-देन नंबर और ऑर्डर कोड दिखे)।\n" +
-       "2. सेलर को फोन करके स्क्रीनशॉट दिखाएँ।\n" +
+       "2. 'भुगतान कर दिया: सेलर को WhatsApp पर भेजें' बटन से सेलर को स्क्रीनशॉट भेजें।\n" +
        "3. फिर भी हल न हो तो नीचे 'अपनी समस्या बताएँ' में ऑर्डर कोड के साथ लिखें।\n" +
        "अगर पैसे कटे पर सेलर तक नहीं पहुँचे, तो बैंक आम तौर पर कुछ दिनों में खुद लौटा देता है।"
   },
@@ -31,13 +56,23 @@ const FAQ = [
   },
   {
     roles: ["customer"],
+    q: "भुगतान कर दिया, पर सेलर ने ऑर्डर मना कर दिया।",
+    a: "सेलर से फोन पर बात करके पैसा वापस माँगें। साथ में UPI का स्क्रीनशॉट और ऑर्डर कोड रखें। ऐप पैसा नहीं रखता, इसलिए वापसी सेलर ही करती हैं। हल न हो तो नीचे 'अपनी समस्या बताएँ' में ऑर्डर कोड के साथ लिखें।"
+  },
+  {
+    roles: ["customer"],
     q: "ऑर्डर भेजा पर सेलर जवाब नहीं दे रही।",
-    a: "सेलर के पेज पर ऑर्डर तभी दिखता है जब वो ऐप खोलें। कुछ देर इंतज़ार करें। ऑर्डर कार्ड पर 'सेलर के जवाब का इंतज़ार' दिख रहा हो तो आप उसे रद्द करके दूसरी रसोई से मँगा सकते हैं।"
+    a: "सेलर के पेज पर ऑर्डर तभी दिखता है जब वो ऐप खोलें। कुछ देर इंतज़ार करें। ऑर्डर कार्ड पर 'सेलर के जवाब का इंतज़ार' दिख रहा हो तो आप उसे रद्द करके दूसरी रसोई से मँगा सकते हैं। अगर आपने UPI से भुगतान कर दिया है तो रद्द करने से पहले सेलर को फोन करें।"
   },
   {
     roles: ["customer"],
     q: "ऑर्डर रद्द कैसे करूँ?",
     a: "'मेरे ऑर्डर' में नया ऑर्डर (जिसे सेलर ने अभी स्वीकार नहीं किया) रद्द किया जा सकता है। स्वीकार होने के बाद रद्द करने के लिए सेलर से सीधे बात करें।"
+  },
+  {
+    roles: ["customer", "seller"],
+    q: "मेरा ऑर्डर 'मेरे ऑर्डर' या चालू सूची से गायब क्यों हो गया?",
+    a: "जो ऑर्डर 24 घंटे में पूरा नहीं होता, वो चालू सूची से हटकर '📜 पुराने ऑर्डर देखें' में चला जाता है। वहाँ फ़िल्टर में '⌛ समय बीत गए' चुनें। पूरे हुए, मना किए और रद्द किए ऑर्डर भी वहीं मिलते हैं।"
   },
   {
     roles: ["customer"],
@@ -46,6 +81,11 @@ const FAQ = [
        "1. आपके 3 किमी के अंदर आज कोई रसोई नहीं है।\n" +
        "2. आज के दिन किसी ने डिश नहीं रखी।\n" +
        "3. आपकी लोकेशन गलत सेव है। 'प्रोफाइल सुधारें' में जाकर अपनी लोकेशन ठीक करें।"
+  },
+  {
+    roles: ["customer"],
+    q: "डिलीवरी करने वाले की लोकेशन नहीं दिख रही।",
+    a: "लोकेशन तब दिखती है जब सेलर 'डिलीवरी शुरू करें' दबाएँ। अगर उनके फोन की स्क्रीन बंद हो या ऐप बंद हो, तो लोकेशन रुक सकती है। ऐसे में सेलर को फोन करें।"
   },
   {
     roles: ["customer"],
@@ -60,7 +100,7 @@ const FAQ = [
   {
     roles: ["seller"],
     q: "ग्राहक ने UPI से पैसे भेजे बताए, पर मुझे नहीं दिखे।",
-    a: "'भुगतान मिल गया' तभी दबाएँ जब आपके UPI ऐप में रकम और नोट में ऑर्डर कोड दिख जाए। पैसा न दिखे तो ग्राहक से लेन-देन का स्क्रीनशॉट माँगें। अगर शक हो तो खाना देते समय कैश या UPI में पैसा लें।"
+    a: "'भुगतान मिल गया' तभी दबाएँ जब आपके UPI ऐप में रकम और नोट में ऑर्डर कोड दिख जाए। पैसा न दिखे तो ग्राहक से लेन-देन का स्क्रीनशॉट माँगें। भुगतान की पुष्टि करने से पहले ऑर्डर मना न करें, क्योंकि पुष्टि के बाद ऑर्डर मना नहीं हो सकता।"
   },
   {
     roles: ["seller"],
@@ -70,6 +110,11 @@ const FAQ = [
        "2. डिश 'उपलब्ध है' है।\n" +
        "3. डिश आज के दिन के लिए चुनी गई है।\n" +
        "4. ग्राहक आपसे 3 किमी के अंदर है।"
+  },
+  {
+    roles: ["seller"],
+    q: "डिलीवरी की लाइव लोकेशन कैसे चालू करूँ?",
+    a: "ऑर्डर स्वीकार करने के बाद कार्ड पर '🛵 डिलीवरी शुरू करें (लाइव लोकेशन)' दबाएँ और लोकेशन की अनुमति दें। फिर पेज खुला और फोन की स्क्रीन चालू रखें। डिलीवरी पूरी होने पर 'दे दिया, पूरा हुआ' दबाते ही लोकेशन साझा करना बंद हो जाता है।"
   },
   {
     roles: ["customer", "seller"],
@@ -172,12 +217,24 @@ faqSearch.addEventListener("input", showFaq);
 function statusInfo(r) {
   if (r.status === "closed") return ["✅ हल हुआ", "good"];
   if (r.status === "answered") return ["💬 जवाब आ गया", "good"];
-  return ["⏳ हमें मिल गया, जल्द जवाब देंगे", ""];
+  return ["⏳ आपकी समस्या के लिए हमें खेद है। हमारी टीम जल्द ही आपसे संपर्क करेगी।", ""];
+}
+
+// समस्या हल हुई या 7 दिन से पुरानी हो गई?
+function isOld(r) {
+  if (r.status === "closed") return true;
+  return !!(r.createdAt && r.createdAt.seconds &&
+    Date.now() / 1000 - r.createdAt.seconds > OLD_DAYS * 86400);
 }
 
 function showRequests(snap) {
   const list = [];
-  snap.forEach(function (d) { list.push({ id: d.id, ...d.data() }); });
+  snap.forEach(function (d) {
+    const r = { id: d.id, ...d.data() };
+    if (r.hiddenByUser) return;  // यूज़र ने हटा दी
+    if (isOld(r)) return;        // पुरानी समस्याएँ अलग पेज पर दिखती हैं
+    list.push(r);
+  });
 
   list.sort(function (a, b) {
     const ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : Date.now();
@@ -187,12 +244,29 @@ function showRequests(snap) {
 
   myReqs.textContent = "";
   if (list.length === 0) {
-    myReqs.textContent = "अभी आपने कोई समस्या नहीं भेजी।";
+    myReqs.textContent = "कोई चालू समस्या नहीं। पुरानी समस्याएँ नीचे के बटन में हैं।";
     return;
   }
 
   list.slice(0, 20).forEach(function (r) {
     const card = el("div", "order-card");
+
+    // हटाने का बटन
+    const xBtn = el("button", "secondary-btn", "✖ हटाएँ");
+    xBtn.type = "button";
+    xBtn.style.cssText = "float:right;padding:4px 10px;font-size:13px;";
+    xBtn.addEventListener("click", async function () {
+      if (!confirm("ये समस्या हटानी है? हटाने के बाद ये आपको नहीं दिखेगी।")) return;
+      xBtn.disabled = true;
+      try {
+        await updateDoc(doc(db, "helpRequests", r.id), { status: "cancelled", hiddenByUser: true });
+      } catch (err) {
+        alert("हट नहीं पाई (" + err.code + ")");
+        xBtn.disabled = false;
+      }
+    });
+    card.appendChild(xBtn);
+
     card.appendChild(el("div", "dish-title", r.category + (r.orderCode ? " · ऑर्डर " + r.orderCode : "")));
 
     const st = statusInfo(r);
@@ -257,6 +331,9 @@ form.addEventListener("submit", async function (e) {
   sendBtn.disabled = true;
   sendBtn.textContent = "भेज रहे हैं...";
 
+  const category = document.getElementById("hCat").value;
+  const orderCode = document.getElementById("hOrder").value.trim().toUpperCase();
+
   try {
     await addDoc(collection(db, "helpRequests"), {
       userId: currentUser.uid,
@@ -264,13 +341,25 @@ form.addEventListener("submit", async function (e) {
       name: profile.name || "",
       mobile: profile.mobile || "",
       email: profile.email || currentUser.email || "",
-      category: document.getElementById("hCat").value,
-      orderCode: document.getElementById("hOrder").value.trim().toUpperCase(),
+      category: category,
+      orderCode: orderCode,
       message: message,
       status: "open",
       reply: "",
       createdAt: serverTimestamp()
     });
+
+    // आपको ईमेल से सूचना (अगर EmailJS भरा हो)
+    sendMailToOwner({
+      name: profile.name || "",
+      role: profile.role || "",
+      mobile: profile.mobile || "",
+      email: profile.email || currentUser.email || "",
+      category: category,
+      orderCode: orderCode,
+      message: message
+    });
+
     form.reset();
     okBox.textContent = "✅ आपकी समस्या हमें मिल गई। जवाब नीचे 'आपकी भेजी हुई समस्याएँ' में दिखेगा।";
   } catch (err) {

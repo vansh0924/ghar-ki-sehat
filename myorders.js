@@ -3,9 +3,21 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/fi
 import {
   collection, query, where, onSnapshot, updateDoc, doc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-import { upiLink } from "./order.js";
+import { openPayment } from "./order.js";
 
 const box = document.getElementById("myOrders");
+const ACTIVE = ["new", "accepted", "ready"];
+const STALE_HOURS = 24; // इतने घंटे में पूरा न हो तो पुराने ऑर्डर में चला जाएगा
+
+// ऑर्डर 24 घंटे से पुराना हो गया?
+function isStale(o) {
+  if (!o.createdAt || !o.createdAt.seconds) return false; // अभी-अभी बना है
+  return Date.now() / 1000 - o.createdAt.seconds > STALE_HOURS * 3600;
+}
+
+function isActive(o) {
+  return ACTIVE.includes(o.status) && !isStale(o);
+}
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -14,7 +26,68 @@ function el(tag, cls, text) {
   return e;
 }
 
-// स्थिति को हिंदी में बदलो
+// दो जगहों के बीच की सीधी दूरी किमी में
+function distanceKm(a, b) {
+  const R = 6371;
+  function rad(x) { return (x * Math.PI) / 180; }
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function timeText(ts) {
+  if (!ts || !ts.toDate) return "";
+  return ts.toDate().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
+}
+
+// डिलीवरी करने वाले की लाइव लोकेशन का डिब्बा
+function trackBox(o) {
+  const t = el("div", "track-box");
+  t.appendChild(el("div", "dish-title", "🛵 आपका खाना रास्ते में है"));
+
+  const g = o.partnerGeo;
+  if (!g) {
+    t.appendChild(el("p", "hint", "डिलीवरी करने वाले की लोकेशन का इंतज़ार है..."));
+    return t;
+  }
+
+  let line = "आख़िरी अपडेट: " + timeText(o.partnerAt);
+  if (o.customerGeo) {
+    const km = distanceKm(g, o.customerGeo);
+    line += " · आपसे " + (km < 0.1 ? "100 मीटर से भी पास" : "लगभग " + km.toFixed(1) + " किमी (सीधी दूरी)");
+  }
+  t.appendChild(el("p", "hint", line));
+
+  const ageSec = o.partnerAt && o.partnerAt.seconds
+    ? Math.round(Date.now() / 1000 - o.partnerAt.seconds) : 0;
+  if (ageSec > 90) {
+    t.appendChild(el("p", "error",
+      "⚠️ लोकेशन " + Math.max(1, Math.round(ageSec / 60)) +
+      " मिनट पुरानी है। हो सकता है डिलीवरी वाले के फोन की स्क्रीन बंद हो।"));
+  }
+
+  const d = 0.004;
+  const bbox = [g.lng - d, g.lat - d, g.lng + d, g.lat + d].join(",");
+  const frame = document.createElement("iframe");
+  frame.className = "track-map";
+  frame.loading = "lazy";
+  frame.src = "https://www.openstreetmap.org/export/embed.html?bbox=" +
+    encodeURIComponent(bbox) + "&layer=mapnik&marker=" +
+    encodeURIComponent(g.lat + "," + g.lng);
+  t.appendChild(frame);
+
+  const a = el("a", "secondary-btn", "Google Map पर खोलें");
+  a.href = "https://www.google.com/maps?q=" + g.lat + "," + g.lng;
+  a.target = "_blank";
+  a.style.cssText = "display:inline-block;text-decoration:none;margin-top:8px;";
+  t.appendChild(a);
+
+  return t;
+}
+
 function statusText(o) {
   switch (o.status) {
     case "new": return ["⏳ सेलर के जवाब का इंतज़ार है", ""];
@@ -23,9 +96,6 @@ function statusText(o) {
         (o.mode === "delivery" ? "पहुँचेगा" : "तैयार होगा"), "good"];
     case "ready":
       return [o.mode === "delivery" ? "🍱 तैयार है, जल्द पहुँचेगा" : "🍱 तैयार है, आकर ले जाएँ", "good"];
-    case "delivered": return ["✔️ पूरा हुआ", "good"];
-    case "rejected": return ["❌ सेलर ने ये ऑर्डर नहीं लिया", "bad"];
-    case "cancelled": return ["🚫 आपने रद्द किया", "bad"];
     default: return [o.status, ""];
   }
 }
@@ -44,22 +114,26 @@ function makeCard(o) {
 
   card.appendChild(el("div", "row", o.mode === "delivery" ? "🛵 डिलीवरी" : "🚶 टेक-अवे"));
 
+  // डिलीवरी पर निकलने के बाद लाइव लोकेशन
+  if (o.mode === "delivery" && o.tracking) {
+    card.appendChild(trackBox(o));
+  }
+
   // भुगतान की स्थिति (पुष्टि सिर्फ सेलर करती है)
-  const live = o.status === "new" || o.status === "accepted" || o.status === "ready" || o.status === "delivered";
   if (o.paymentStatus === "received") {
     card.appendChild(el("div", "row", "✅ भुगतान की पुष्टि हो गई"));
-  } else if (live) {
-    if (o.payment === "upi") {
-      card.appendChild(el("div", "row", "📱 UPI: सेलर पैसा देखकर पुष्टि करेंगी"));
-      if (o.status !== "delivered") {
-        const a = el("a", "secondary-btn", "UPI ऐप खोलें");
-        a.href = upiLink(o.upiId, o.shopName, o.total, "GKS " + code);
-        a.style.cssText = "display:inline-block;text-decoration:none;margin-top:6px;";
-        card.appendChild(a);
-      }
-    } else {
-      card.appendChild(el("div", "row", "💵 ₹" + o.total + " लेते समय दें (कैश या UPI)"));
-    }
+  } else if (o.payment === "upi") {
+    card.appendChild(el("div", "row", o.paymentStatus === "claimed"
+      ? "📱 UPI: आपने भुगतान बताया, सेलर पैसा देखकर पुष्टि करेंगी"
+      : "📱 UPI: भुगतान बाकी है"));
+
+    const payBtn = el("button", "primary-btn", "📱 भुगतान करें (QR दिखाएँ)");
+    payBtn.type = "button";
+    payBtn.style.cssText = "width:auto;margin-top:8px;padding:10px 16px;";
+    payBtn.addEventListener("click", function () { openPayment(o); });
+    card.appendChild(payBtn);
+  } else {
+    card.appendChild(el("div", "row", "💵 ₹" + o.total + " लेते समय दें (कैश या UPI)"));
   }
 
   if (o.createdAt && o.createdAt.toDate) {
@@ -72,7 +146,10 @@ function makeCard(o) {
     cancel.type = "button";
     cancel.style.marginTop = "8px";
     cancel.addEventListener("click", async function () {
-      if (!confirm("क्या ऑर्डर रद्द करना है?")) return;
+      const warn = o.payment === "upi" && o.paymentStatus !== "pending"
+        ? "आपने भुगतान बताया है। रद्द करने पर पैसा सेलर से वापस माँगना होगा। फिर भी रद्द करें?"
+        : "क्या ऑर्डर रद्द करना है?";
+      if (!confirm(warn)) return;
       cancel.disabled = true;
       await updateDoc(doc(db, "orders", o.id), { status: "cancelled" });
     });
@@ -80,6 +157,13 @@ function makeCard(o) {
   }
 
   return card;
+}
+
+function historyLink() {
+  const a = el("a", "secondary-btn", "📜 पुराने ऑर्डर देखें");
+  a.href = "history.html";
+  a.style.cssText = "display:inline-block;text-decoration:none;margin-top:10px;";
+  return a;
 }
 
 onAuthStateChanged(auth, function (user) {
@@ -92,21 +176,22 @@ onAuthStateChanged(auth, function (user) {
       orders.push({ id: d.id, ...d.data() });
     });
 
-    // नया ऑर्डर ऊपर
-    orders.sort(function (a, b) {
+    // सिर्फ चालू ऑर्डर, नया ऊपर
+    const active = orders.filter(function (o) { return isActive(o); });
+    active.sort(function (a, b) {
       const ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : Date.now();
       const tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : Date.now();
       return tb - ta;
     });
 
     box.textContent = "";
-    if (orders.length === 0) {
-      box.textContent = "अभी कोई ऑर्डर नहीं।";
-      return;
+    if (active.length === 0) {
+      box.appendChild(el("p", "hint", "अभी कोई चालू ऑर्डर नहीं।"));
     }
-    orders.slice(0, 20).forEach(function (o) {
+    active.forEach(function (o) {
       box.appendChild(makeCard(o));
     });
+
   }, function (err) {
     box.textContent = "ऑर्डर नहीं आ पाए (" + err.code + ")।";
   });
